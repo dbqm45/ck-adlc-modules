@@ -5,7 +5,7 @@ Wspólne repo modułów [ck-adlc](https://github.com/dbqm45/ck-adlc) (ADR-0008).
 
 | Moduł | Typ | Opis |
 | --- | --- | --- |
-| [module-hello](module-hello/) | example | moduł testowy i wzór: skill `ck-greeting`, komenda `/ck:hello` |
+| [module-hello](module-hello/) | example | moduł testowy i wzór: skill `ck-greeting`, komenda `/ck:hello`, agent `ck-hello-reviewer` |
 
 ## Użycie
 
@@ -23,8 +23,10 @@ ck module remove module-hello
    kiedy go użyć). Komendy: `commands/<nazwa>.md` z `description` we frontmatterze; w narzędziu `/ck:<nazwa>`.
    W treści komendy `{{args}}` to argumenty użytkownika.
 3. Sprawdź: `ck module check module-<nazwa>` (manifest, struktura, audyt). To samo robi CI.
-4. Wydanie: wpis w `module-<nazwa>/CHANGELOG.md`, wersja w `ck-module.json`, po merge'u tag
-   `module-<nazwa>/vX.Y.Z` na commicie z tą wersją.
+4. Wydanie: w tym samym PR podbij `version` w `ck-module.json` (SemVer) i dopisz sekcję `## [X.Y.Z] - data`
+   w `module-<nazwa>/CHANGELOG.md`. CI odrzuca PR, który zmienia moduł bez nowej wersji albo bez wpisu.
+   Po merge do `main` workflow `release` sam zakłada tag `module-<nazwa>/vX.Y.Z` i GitHub Release z tą sekcją
+   CHANGELOG (po `ck module check`). Ręcznie: `python scripts/release.py pending` pokazuje, co czeka na wydanie.
 
 Zasady: rdzeń niczego z modułu nie uruchamia przy instalacji; skrypty modułu to Python stdlib albo plik binarny
 zadeklarowany w manifeście; sieć i zmienne środowiskowe deklaruje `permissions` (człowiek zatwierdza je przy

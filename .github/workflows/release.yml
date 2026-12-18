@@ -1,0 +1,50 @@
+name: release
+
+# Po merge do main: każdy moduł, którego wersja z ck-module.json nie ma jeszcze tagu,
+# dostaje tag module-<nazwa>/vX.Y.Z i GitHub Release z sekcją CHANGELOG. Nic do zrobienia → nic się nie dzieje.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CK_REF: main
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Rdzeń ck-adlc
+        run: python -m pip install "git+https://github.com/dbqm45/ck-adlc@${{ env.CK_REF }}"
+      - name: Tagi i wydania
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          pending=$(python scripts/release.py pending)
+          if [ -z "$pending" ]; then echo "Nic do wydania."; exit 0; fi
+          for t in $pending; do
+            name="${t%%/v*}"
+            v="${t##*/v}"
+            ck module check "$name"
+            python scripts/release.py notes "$name" > "$RUNNER_TEMP/notes.md"
+            git tag -a "$t" -m "$name $v"
+            git push origin "refs/tags/$t"
+            gh release create "$t" --title "$name $v" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
+            echo "Wydano $t" >> "$GITHUB_STEP_SUMMARY"
+          done

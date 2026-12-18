@@ -43,3 +43,14 @@ jobs:
           want="${tag##*/v}"
           have=$(python -c "import json;print(json.load(open('$name/ck-module.json',encoding='utf-8'))['version'])")
           test "$have" = "$want" || { echo "tag $tag, a $name/ck-module.json ma $have"; exit 1; }
+
+  bump:
+    name: wersja i CHANGELOG zmienionych modułów
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Zmieniony moduł ma nową wersję i wpis w CHANGELOG
+        run: python3 scripts/release.py check-bump "origin/${{ github.base_ref }}"

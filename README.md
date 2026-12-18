@@ -10,7 +10,7 @@ Wspólne repo modułów [ck-adlc](https://github.com/dbqm45/ck-adlc) (ADR-0008).
 ## Użycie
 
 ```bash
-ck module add github:dbqm45/ck-adlc-modules/module-hello@module-hello/v0.1.0
+ck module add github:dbqm45/ck-adlc-modules/module-hello@module-hello/v0.2.0
 ck module update module-hello      # najnowszy tag module-hello/v*
 ck module remove module-hello
 ```

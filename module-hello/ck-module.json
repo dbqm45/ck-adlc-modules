@@ -1,0 +1,13 @@
+{
+  "name": "module-hello",
+  "version": "0.1.0",
+  "type": "example",
+  "description": "Moduł testowy i wzór: skill ck-greeting i komenda /ck:hello. Sprawdza cykl add → adaptery → remove.",
+  "core": ">=0.0.1 <1.0",
+  "requires": [],
+  "provides": {
+    "skills": ["skills/*"],
+    "commands": ["hello"]
+  },
+  "permissions": {"network": false, "env": [], "timeoutSec": 60}
+}

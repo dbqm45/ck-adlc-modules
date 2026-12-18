@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Wersja rdzenia, którą sprawdzamy moduły. Po wejściu ck module do main w ck-adlc: main albo tag wydania.
+  CK_REF: claude/fervent-galileo-kkx7tv
+
+jobs:
+  check:
+    name: ck module check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Rdzeń ck-adlc
+        run: python -m pip install "git+https://github.com/dbqm45/ck-adlc@${{ env.CK_REF }}"
+      - name: Każdy katalog module-*
+        shell: bash
+        run: |
+          status=0
+          for d in module-*/; do
+            ck module check "$d" || status=1
+          done
+          exit $status
+      - name: Tag zgodny z wersją w manifeście
+        if: startsWith(github.ref, 'refs/tags/module-')
+        shell: bash
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          name="${tag%%/v*}"
+          want="${tag##*/v}"
+          have=$(python -c "import json;print(json.load(open('$name/ck-module.json',encoding='utf-8'))['version'])")
+          test "$have" = "$want" || { echo "tag $tag, a $name/ck-module.json ma $have"; exit 1; }
